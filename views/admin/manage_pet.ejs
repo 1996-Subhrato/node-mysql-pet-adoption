@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="">
+<!-- Added by HTTrack -->
+<meta http-equiv="content-type" content="text/html;charset=UTF-8"/><!-- /Added by HTTrack -->
+<head>
+    <%- include('../partials/head_includes') %>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            padding-top: 120px;
+            padding-bottom: 50px;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--admin-secondary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            width: 100%;
+        }
+        .pet-img-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .bg-yes { background-color: #dcfce7; color: #166534; }
+        .bg-no { background-color: #fee2e2; color: #991b1b; }
+        .bg-available { background-color: #e0f2fe; color: #075985; }
+    </style>
+</head>
+<body id="page-top" onload="viewPet()">
+    <%-include('../partials/admin_header')%>
+    
+    <div class="page-inner">
+        <div class="container">
+            <div class="admin-page-header">
+                <h2 class="admin-page-title">Pet Management</h2>
+            </div>
+
+            <!-- Add Pet Section -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Add New Pet</h3>
+                </div>
+                <form id="addpet" class="admin-form">
+                    <div class="row g-4">
+                        <!-- Left Pillar: Classification & Basics -->
+                        <div class="col-lg-6">
+                            <div class="row">
+                                <h4 class="section-title"><i class="fas fa-tags me-2"></i> Classification</h4>
+                                <div class="col-md-6 mb-3">
+                                    <label for="category">Category</label>
+                                    <select id="category" onchange="fetchSubCategories(this.value)" name="category" class="form-control form-select" required>
+                                        <option value="">Loading categories...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="sub-category">Sub-Category</label>
+                                    <select id="sub-category" name="sub-category" class="form-control form-select" required>
+                                        <option value=''>Select Sub-Category</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <h4 class="section-title"><i class="fas fa-info-circle me-2"></i> Basic Information</h4>
+                                <div class="col-md-6 mb-3">
+                                    <label for="name">Pet Name</label>
+                                    <input type="text" name="name" id="name" class="form-control" placeholder="e.g. Buddy" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="color">Primary Color</label>
+                                    <select id="color" name="color" class="form-control form-select" required>
+                                        <option value="">Select Color</option>
+                                        <option value="white">White</option>
+                                        <option value="black">Black</option>
+                                        <option value="brown">Brown</option>
+                                        <option value="golden">Golden</option>
+                                        <option value="gray">Gray</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="weight">Weight (Kg)</label>
+                                    <input type="number" name="weight" id="weight" class="form-control" placeholder="Kg" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="gender">Gender</label>
+                                    <select name="gender" id="gender" class="form-control form-select" required>
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="age">Age (Years)</label>
+                                    <input type="number" name="age" id="age" class="form-control" placeholder="Years" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pillar: Traits & Media -->
+                        <div class="col-lg-6">
+                            <div class="row">
+                                <h4 class="section-title"><i class="fas fa-heartbeat me-2"></i> Traits & Health</h4>
+                                <div class="col-md-4 mb-3">
+                                    <label for="vaccinated">Vaccinated</label>
+                                    <select name="vaccinated" id="vaccinated" class="form-control form-select" required>
+                                        <option value="yes">Yes</option>
+                                        <option value="no">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="otherpets">Pet Friendly</label>
+                                    <select name="otherpets" id="otherpets" class="form-control form-select" required>
+                                        <option value="yes">Yes</option>
+                                        <option value="no">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="children">Kid Friendly</label>
+                                    <select name="children" id="children" class="form-control form-select" required>
+                                        <option value="yes">Yes</option>
+                                        <option value="no">No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <h4 class="section-title"><i class="fas fa-align-left me-2"></i> Details & Photo</h4>
+                                <div class="col-12 mb-3">
+                                    <label for="about">About the Pet</label>
+                                    <textarea id="about" name="about" class="form-control" rows="2" placeholder="Tell us more about this pet..." required></textarea>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="photo">Featured Photo</label>
+                                    <input type="file" name="photo" id="photo" class="form-control" onchange="previewImage(this)" required>
+                                    <div id="imagePreview" class="preview-container mt-2">
+                                        <span class="text-muted small">No photo selected</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                        <button type="button" onclick="AddPet()" class="admin-btn admin-btn-primary px-5">
+                            <i class="fas fa-save me-2"></i> Register Pet
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- View Pets Table -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Registered Pets Inventory</h3>
+                    <span class="badge bg-soft text-primary px-3 py-2" id="petBadge">0 Total</span>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ID</th>
+                                <th style="width: 150px;">Pet Details</th>
+                                <th style="width: 100px;">Photo</th>
+                                <th>Physicals</th>
+                                <th>Traits</th>
+                                <th>Status</th>
+                                <th style="width: 250px;">About</th>
+                                <th style="width: 80px;" class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/footer')%>
+    <%-include('../partials/body_includes')%>
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-width: 100%; max-height: 100%; object-fit: cover;">`;
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.innerHTML = '<span class="text-muted small">No photo selected</span>';
+        }
+    }
+
+    async function fetchSubCategories(categoryId) {
+        if(!categoryId) {
+            document.getElementById('sub-category').innerHTML = `<option value=''>Select Sub-Category</option>`;
+            return;
+        }
+        var res = await fetch('/admin/fetchSubcategories/' + categoryId);
+        res = await res.json();
+        var html = `<option value=''>Select Sub-Category</option>`;
+        for (var x of res.records) {
+            html += `<option value='${x.id}'>${x.name}</option>`
+        }
+        document.getElementById('sub-category').innerHTML = html;
+    }
+
+    async function fetchCategories() {
+        var res = await fetch('/admin/viewCategory');
+        res = await res.json();
+        var html = `<option value=''>Select Category</option>`;
+        for (var x of res.records) {
+            html += `<option value='${x.id}'>${x.name}</option>`
+        }
+        document.getElementById('category').innerHTML = html;
+    }
+
+    async function AddPet() {
+        if ($('#addpet').valid()) {
+            var formData = new FormData(document.getElementById("addpet"));
+            // Custom handle for specific elements if names in model differ from names in form
+            // But look like names are matching except subcategoryId
+            formData.append('subcategoryId', document.getElementById("sub-category").value);
+            formData.append('categoryId', document.getElementById("category").value);
+            formData.append('photo', document.getElementById("photo").files[0]);
+            
+            // Re-adding traits to match model keys (if necessary)
+            formData.append('friendly_to_other_pets', document.getElementById("otherpets").value);
+            formData.append('children_friendly', document.getElementById("children").value);
+
+            var res = await fetch("/admin/addpet", {
+                method: "POST",
+                body: formData
+            });
+
+            res = await res.json();
+            if (res.error) {
+                Qual.errordb("Error", res.message);
+            } else {
+                Qual.successdb("Success", res.message);
+                document.getElementById("addpet").reset();
+                document.getElementById("imagePreview").innerHTML = '<span class="text-muted small">No photo selected</span>';
+                viewPet();
+            }
+        }
+    }
+
+    async function viewPet() {
+        fetchCategories();
+        var res = await fetch('/admin/viewpet');
+        res = await res.json();
+        var records = res.records;
+        document.getElementById("petBadge").innerText = `${records.length} Total`;
+        
+        var html = ``;
+        for (var x of records) {
+            html += `<tr>`;
+            html += `<td><span class="text-muted fw-bold">#${x.id}</span></td>`;
+            html += `<td><div class="fw-bold">${x.name}</div><div class="small text-muted">${x.gender}</div></td>`;
+            html += `<td><img src='${x.photo}' class="pet-img-preview border"></td>`;
+            html += `<td><div class="small text-muted">Age: <span class="text-dark">${x.age}Y</span></div><div class="small text-muted">Weight: <span class="text-dark">${x.weight}Kg</span></div></td>`;
+            html += `<td>
+                        <div class="mb-1"><span class="status-badge ${x.vaccinated == 'yes' ? 'bg-yes' : 'bg-no'}">Vacc: ${x.vaccinated}</span></div>
+                        <div><span class="status-badge ${x.friendly_to_other_pets == 'yes' ? 'bg-yes' : 'bg-no'}">Traits: ${x.friendly_to_other_pets == 'yes' ? 'Friendly' : 'Sensitive'}</span></div>
+                    </td>`;
+            html += `<td><span class="status-badge bg-available">${x.is_available}</span></td>`;
+            html += `<td><div class="small text-truncate" style="max-width: 250px;" title="${x.about}">${x.about}</div></td>`;
+            html += ` <td class="text-center">
+                        <button type="button" class="action-btn btn-delete" onclick="DeletePet(${x.id})" title="Delete Pet">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>`;
+            html += `</tr>`;
+        }
+        document.getElementById("table-body").innerHTML = html;
+    }
+
+    async function DeletePet(id) {
+        try {
+            var res = await fetch("/admin/delete_pet/" + id, {method: 'DELETE'});
+            res = await res.json();
+            if (res.error) {
+                Qual.errordb("Error", res.message);
+            } else {
+                Qual.successdb("Success", res.message);
+                viewPet();
+            }
+        } catch (e) {
+            console.log(e.message);
+        }
+    }
+</script>
+</body>
+</html>

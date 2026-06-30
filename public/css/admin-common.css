@@ -1,0 +1,191 @@
+/* Admin Common Styles - Reusable for Forms and Tables */
+
+:root {
+  --admin-primary: #EF5030;
+  --admin-secondary: #0870a8;
+  --bg-soft: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+body {
+  background-color: var(--bg-soft);
+  color: var(--text-main);
+  font-family: 'Lato', sans-serif;
+}
+
+/* Card Styling */
+.admin-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-color);
+}
+
+.admin-card-header {
+  border-bottom: 2px solid var(--bg-soft);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-card-title {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--text-main);
+  margin: 0;
+}
+
+/* Form Styling */
+.admin-form label {
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.admin-form .form-control {
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 0.75rem;
+  transition: all 0.2s;
+}
+
+.admin-form .form-control:focus {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(239, 80, 48, 0.1);
+  outline: none;
+}
+
+.admin-btn {
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+
+.admin-btn-primary {
+  background-color: var(--admin-primary);
+  color: white;
+}
+
+.admin-btn-primary:hover {
+  background-color: #d43d1f;
+  transform: translateY(-1px);
+}
+
+/* Table Styling */
+.admin-table-container {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-table th {
+  background-color: var(--bg-soft);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 1rem;
+  border-bottom: 2px solid var(--border-color);
+  text-align: left;
+}
+
+.admin-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.admin-table tr:hover {
+  background-color: #f1f5f9;
+}
+
+/* Image Preview */
+.preview-container {
+  margin-top: 1rem;
+  width: 120px;
+  height: 120px;
+  border: 2px dashed var(--border-color);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f8fafc;
+}
+
+.preview-container img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+/* Action Buttons */
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-delete {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.btn-delete:hover {
+  background-color: #ef4444;
+  color: white;
+}
+
+.btn-delet.bg-yes { background-color: rgba(34, 197, 94, 0.1); color: #166534; }
+.bg-no { background-color: rgba(239, 68, 68, 0.1); color: #991b1b; }
+.bg-pending { background-color: rgba(245, 158, 11, 0.1); color: #92400e; }
+.bg-approved { background-color: rgba(34, 197, 94, 0.1); color: #166534; }
+.bg-cancelled { background-color: rgba(239, 68, 68, 0.1); color: #991b1b; }
+
+/* Section Header */
+.admin-page-header {
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.admin-page-title {
+  font-weight: 800;
+  font-size: 2rem;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+}
+
+.admin-page-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: var(--admin-primary);
+  border-radius: 2px;
+}

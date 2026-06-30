@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/dashboard-stats.css">
+    <style>
+        .page-inner {
+            background-color: #f8fafc;
+            padding-top: 150px; /* Reduced from 10em and moved to padding to account for fixed header */
+            padding-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Keeps footer at bottom without over-scrolling */
+        }
+        .container.flex-grow-1 {
+            flex-grow: 1;
+        }
+        .stats-section-title {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 2rem;
+            position: relative;
+            padding-left: 1rem;
+        }
+        .stats-section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body onload="fetchdata()">
+<%-include('../partials/admin_header')%>
+<div class="page-inner">
+    <div class="container pb-5 flex-grow-1">
+        <h2 class="stats-section-title">Dashboard Overview</h2>
+        <div class="row g-4">
+            <!-- Categories -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card primary">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-th-large"></i>
+                    </div>
+                    <h4>Categories</h4>
+                    <p id="categoryCount" class="stat-value">0</p>
+                </div>
+            </div>
+            <!-- Sub-categories -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card secondary">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-list-ul"></i>
+                    </div>
+                    <h4>Sub-Categories</h4>
+                    <p id="subcategory" class="stat-value">0</p>
+                </div>
+            </div>
+            <!-- Total Pets -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card accent">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <h4>Total Pets</h4>
+                    <p id="pets" class="stat-value">0</p>
+                </div>
+            </div>
+            <!-- Pending Adoptions -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card warning">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h4>Pending Adoptions</h4>
+                    <p id="pending" class="stat-value">0</p>
+                </div>
+            </div>
+            <!-- Approved Adoptions -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card info">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4>Approved Adoptions</h4>
+                    <p id="approved" class="stat-value">0</p>
+                </div>
+            </div>
+            <!-- Cancelled Adoptions -->
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card danger">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h4>Cancelled Adoptions</h4>
+                    <p id="canceled" class="stat-value">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_includes')%>
+<script>
+    async function fetchdata()
+    {
+        var res=await fetch('/admin/viewcategory');
+        res=await res.json();
+        // console.log(res.records);
+        document.getElementById("categoryCount").innerText=res.records.length;
+
+        res=await fetch('/admin/view_sub_category');
+        res=await res.json();
+        document.getElementById("subcategory").innerText=res.records.length;
+
+        res=await fetch('/admin/viewpet');
+        res=await res.json();
+        document.getElementById("pets").innerText=res.records.length;
+
+        res=await fetch('/admin/fetchAdoptionReq');
+        res=await res.json();
+        document.getElementById("pending").innerText=res.records.length;
+
+        res=await fetch('/admin/fetchApprovedReq');
+        res=await res.json();
+        document.getElementById("approved").innerText=res.records.length;
+
+        res=await fetch('/admin/fetchCanceledReq');
+        res=await res.json();
+        document.getElementById("canceled").innerText=res.records.length;
+
+    }
+</script>
+</body>
+</html>

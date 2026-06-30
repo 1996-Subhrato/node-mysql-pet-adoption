@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head_includes') %>
+        <link rel="stylesheet" href="/css/pet-listing.css">
+        <style>
+            .pages {
+                padding: 180px 0 80px;
+                background-color: #f8fafc;
+            }
+
+            .hero-welcome {
+                margin-bottom: 4rem;
+            }
+
+            .welcome-badge {
+                display: inline-block;
+                background: rgba(239, 80, 48, 0.1);
+                color: #EF5030;
+                padding: 0.5rem 1.25rem;
+                border-radius: 50px;
+                font-weight: 700;
+                font-size: 0.85rem;
+                margin-bottom: 1.5rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .welcome-title {
+                font-size: 3.5rem;
+                font-weight: 800;
+                color: #0f172a;
+                line-height: 1.2;
+                margin-bottom: 1.5rem;
+            }
+
+            .welcome-text {
+                font-size: 1.125rem;
+                color: #64748b;
+                line-height: 1.6;
+                max-width: 600px;
+            }
+        </style>
+</head>
+
+<body id="page-top" onload="fetchAll()">
+    <%- include('partials/header') %>
+
+        <section id="adoption" class="pages">
+            <!-- Breadcrumb area if needed, otherwise clean start -->
+            <div class="jumbotron" data-center="background-position: 50% 0px;"
+                data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;"
+                data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;">
+                <!-- Heading -->
+                <div class="jumbo-heading" data-center="background-position: 50% 0px;"
+                    data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;">
+                    <h1>Adopt a Pet</h1>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Hero Section -->
+                <div class="row hero-welcome align-items-center">
+                    <div class="col-lg-7">
+                        <span class="welcome-badge">Adopt a Friend</span>
+                        <h1 class="welcome-title">Find Your New <span style="color: #EF5030;">Furry Companion</span>
+                        </h1>
+                        <p class="welcome-text">
+                            Give a loving home to a pet in need. Every animal deserves a second chance at happiness.
+                            Browse our available friends and find the perfect match for your family.
+                        </p>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div class="position-relative">
+                            <img src="/img/adopt.jpg" alt="Adopt" class="img-fluid rounded-4 shadow-lg">
+                            <!-- Subtle accent decoration -->
+                            <div
+                                style="position: absolute; bottom: -20px; left: -20px; width: 100px; height: 100px; background: #EF5030; border-radius: 20px; z-index: -1; opacity: 0.2;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="row mb-5">
+                    <div class="col-12 text-center">
+                        <div class="pet-categories" id="buttons">
+                            <!-- Categories will be injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pets Grid -->
+                <div id="petsSection" class="row">
+                    <!-- Pet Cards will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        <%- include('partials/footer') %>
+            <%- include('partials/body_includes') %>
+
+                <script>
+                    async function fetchCategories() {
+                        try {
+                            var res = await fetch('/viewcategory');
+                            var data = await res.json();
+                            var records = data.records;
+                            var html = `<a onclick="fetchAll(this)" class="pet-category-btn active" href="javascript:void(0)">
+                                            <span class="pet-category-img-frame">
+                                                <i class="fas fa-th-large"></i>
+                                            </span>
+                                            <span>All Pets</span>
+                                        </a>`;
+                            for (var x of records) {
+                                html += `<a onclick="fetchWithCategoryId(${x.id}, this)" class="pet-category-btn" href="javascript:void(0)">
+                                            <span class="pet-category-img-frame">
+                                                <img src="${x.photo}" class="pet-category-img" alt="${x.name}">
+                                            </span>
+                                            <span>${x.name}</span>
+                                        </a>`;
+                            }
+                            document.getElementById("buttons").innerHTML = html;
+                        } catch (error) {
+                            console.error("Error fetching categories:", error);
+                        }
+                    }
+
+                    async function fetchAll(btn = null) {
+                        if (btn) updateActiveCategory(btn);
+                        else fetchCategories();
+
+                        try {
+                            var res = await fetch('/fetchall');
+                            var data = await res.json();
+                            renderPets(data.records);
+                        } catch (error) {
+                            console.error("Error fetching pets:", error);
+                        }
+                    }
+
+                    async function fetchWithCategoryId(categoryId, btn) {
+                        updateActiveCategory(btn);
+                        try {
+                            var res = await fetch('/fetchpetswithCategoryId/' + categoryId);
+                            var data = await res.json();
+                            renderPets(data.records);
+                        } catch (error) {
+                            console.error("Error fetching filtered pets:", error);
+                        }
+                    }
+
+                    function updateActiveCategory(btn) {
+                        document.querySelectorAll('.pet-category-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                    }
+
+                    function renderPets(records) {
+                        var html = ``;
+                        if (records.length === 0) {
+                            html = `<div class="col-12 text-center py-5">
+                        <div class="mb-4"><i class="fas fa-paw fa-3x text-muted opacity-25"></i></div>
+                        <h4 class="text-secondary">No pets available in this category yet.</h4>
+                        <p class="text-muted">Check back soon or browse other breeds!</p>
+                    </div>`;
+                        } else {
+                            for (var x of records) {
+                                html += `
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="pet-card">
+                            <span class="pet-badge">Available</span>
+                            <div class="pet-card-img-wrapper">
+                                <img class="pet-card-img" src="${x.photo}" alt="${x.name}">
+                            </div>
+                            <div class="pet-card-body">
+                                <h4 class="pet-card-title">${x.name}</h4>
+                                <div class="pet-card-info">
+                                    <div class="pet-info-item">
+                                        <i class="fas fa-venus-mars"></i>
+                                        <span>${x.gender || 'Unknown'}</span>
+                                    </div>
+                                    <div class="pet-info-item">
+                                        <i class="fas fa-birthday-cake"></i>
+                                        <span>${x.age || 'Unknown'}</span>
+                                    </div>
+                                </div>
+                                <a class="pet-card-btn" href="/single_adopt/${x.id}">
+                                    Meet ${x.name} <i class="fas fa-arrow-right ms-2 small"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>`;
+                            }
+                        }
+                        document.getElementById("petsSection").innerHTML = html;
+                    }
+                </script>
+                <script src="/checkuser.js"></script>
+                <script>
+                    $(document).ready(() => {
+                        if (typeof checkuser === 'function') checkuser();
+                    });
+                </script>
+</body>
+
+</html>

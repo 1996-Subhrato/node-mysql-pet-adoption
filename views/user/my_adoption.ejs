@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            background-color: #f8fafc;
+            padding-top: 180px;
+            padding-bottom: 0px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .pet-img-mini {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .empty-state {
+            padding: 5rem 1rem;
+            text-align: center;
+            background: #fff;
+            border-radius: 12px;
+            border: 2px dashed #e2e8f0;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+        .view-details-btn {
+            background-color: rgba(8, 112, 168, 0.1);
+            color: #0870a8;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .view-details-btn:hover {
+            background-color: #0870a8;
+            color: #fff;
+        }
+    </style>
+</head>
+<body onload="fetchMyAdoption()">
+<%-include('../partials/user_header')%>
+<div class="page-inner">
+    <div class="container px-4 flex-grow-1" style="margin-bottom: 4rem;">
+        <div class="admin-page-header">
+            <h2 class="admin-page-title">My Adoption History</h2>
+        </div>
+
+        <div id="content-area">
+            <!-- Content will be injected here -->
+             <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+             </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+
+<!-- Modal remains the same structure but styled slightly better if needed, keeping IDs -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-light border-0 px-4 py-3">
+                <h5 class="modal-title fw-bold text-dark" id="exampleModalLabel">Application Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-4">
+                <form id="data">
+                    <div class="row g-3">
+                        <!-- Fields maintained from original for JS compatibility -->
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">First Name</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="first_name" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">Last Name</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="last_name" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">Age</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="age" readonly>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="small fw-bold text-muted mb-1">Address</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none mb-2" id="address1" readonly placeholder="Line 1">
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="address2" readonly placeholder="Line 2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">City</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="city" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">State</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="state" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold text-muted mb-1">Postal Code</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="postal" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Phone 1</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="phone1" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Email</label>
+                            <input type="text" class="form-control bg-light border-0 shadow-none" id="email" readonly>
+                        </div>
+                        
+                        <div class="col-12 mt-4 border-top pt-3">
+                            <h6 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>Environmental Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Living In</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="livingIn" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Fenced Yard</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="fencedYard" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Home Activity Level</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="home_activity_level" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Hours Pet Spent Alone</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="pet_alone" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- New Pet Information Section -->
+                        <div class="col-12 mt-4 border-top pt-3">
+                            <h6 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>Pet Information</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="small fw-bold text-muted mb-1">Pet Name</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="modal_pet_name" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small fw-bold text-muted mb-1">Gender</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="modal_pet_gender" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small fw-bold text-muted mb-1">Vaccinated</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="modal_pet_vaccinated" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Friendly to Other Pets</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="modal_pet_friendly" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-muted mb-1">Children Friendly</label>
+                                    <input type="text" class="form-control bg-light border-0 shadow-none" id="modal_pet_kids" readonly>
+                                </div>
+                                <div class="col-12">
+                                    <label class="small fw-bold text-muted mb-1">About Pet</label>
+                                    <textarea class="form-control bg-light border-0 shadow-none" id="modal_pet_about" readonly rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields to maintain script binding but simplify UI -->
+                        <div class="visually-hidden">
+                            <input type="text" id="phone2">
+                            <input type="text" id="allergies">
+                            <input type="text" id="agreeable">
+                            <input type="text" id="ref1_fullname">
+                            <input type="text" id="ref1_email">
+                            <input type="text" id="ref1_phone">
+                            <input type="text" id="ref1_address">
+                            <input type="text" id="ref2_fullname">
+                            <input type="text" id="ref2_email">
+                            <input type="text" id="ref2_phone">
+                            <input type="text" id="ref2_address">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%-include('../partials/body_includes')%>
+<script>
+    async function fetchMyAdoption() {
+        try {
+            const res = await fetch('/user/fetchadoption');
+            const data = await res.json();
+            const records = data.records;
+            const container = document.getElementById("content-area");
+
+            if (!records || records.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-paw"></i>
+                        <h3>No Adoption Requests Yet</h3>
+                        <p class="text-muted mb-4">You haven't applied for any pet adoptions. Start your journey today!</p>
+                        <a href="/adopt" class="btn btn-primary px-4 py-2" style="border-radius: 8px;">Browse Available Pets</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="admin-card">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Pet</th>
+                                    <th>Date Applied</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            for (const x of records) {
+                const statusClass = x.adoption_status === 'Approved' ? 'bg-approved' : 
+                                   x.adoption_status === 'pending' ? 'bg-pending' : 'bg-cancelled';
+                
+                const date = new Date(x.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="${x.pet.photo}" class="pet-img-mini" alt="Pet">
+                                <div class="fw-bold text-dark">${x.pet.name}</div>
+                            </div>
+                        </td>
+                        <td class="small text-muted">${date}</td>
+                        <td>
+                            <div class="small fw-semibold text-dark">${x.city}</div>
+                            <div class="small text-muted">${x.state}</div>
+                        </td>
+                        <td>
+                            <span class="status-pill ${statusClass}">${x.adoption_status}</span>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="view-details-btn" 
+                                    data-bs-toggle="modal" data-bs-target="#exampleModal" 
+                                    onclick='showDatainModal(${JSON.stringify(x)})'>
+                                View Info
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            html += `</tbody></table></div></div>`;
+            container.innerHTML = html;
+        } catch (error) {
+            console.error("Error fetching adoption history:", error);
+            document.getElementById("content-area").innerHTML = '<div class="alert alert-danger">Error loading data. Please try again.</div>';
+        }
+    }
+
+    function showDatainModal(x) {
+        document.getElementById("first_name").value = x.first_name;
+        document.getElementById("last_name").value = x.last_name;
+        document.getElementById("age").value = x.age;
+        document.getElementById("address1").value = x.address1;
+        document.getElementById("address2").value = x.address2;
+        document.getElementById("state").value = x.state;
+        document.getElementById("city").value = x.city;
+        document.getElementById("postal").value = x.postal;
+        document.getElementById("phone1").value = x.phone1;
+        document.getElementById("email").value = x.email;
+        document.getElementById("livingIn").value = x.livingIn;
+        document.getElementById("fencedYard").value = x.fencedYard;
+        document.getElementById("pet_alone").value = x.hours_spends_by_pet_alone;
+        document.getElementById("home_activity_level").value = x.home_activity_level;
+        
+        // Optional fields that might be hidden or simplified in UI
+        if(document.getElementById("phone2")) document.getElementById("phone2").value = x.phone2;
+        if(document.getElementById("allergies")) document.getElementById("allergies").value = x.household_have_allergies_to_animals;
+        if(document.getElementById("agreeable")) document.getElementById("agreeable").value = x.family_agreeable_to_adopt;
+        
+        // References (keeping values for technical completeness if needed)
+        if(document.getElementById("ref1_fullname")) document.getElementById("ref1_fullname").value = x.fullname1;
+        if(document.getElementById("ref1_email")) document.getElementById("ref1_email").value = x.email1;
+        if(document.getElementById("ref1_phone")) document.getElementById("ref1_phone").value = x.phone3;
+        if(document.getElementById("ref1_address")) document.getElementById("ref1_address").value = x.address3;
+        if(document.getElementById("ref2_fullname")) document.getElementById("ref2_fullname").value = x.fullname2;
+        if(document.getElementById("ref2_email")) document.getElementById("ref2_email").value = x.email2;
+        if(document.getElementById("ref2_phone")) document.getElementById("ref2_phone").value = x.phone4;
+        if(document.getElementById("ref2_address")) document.getElementById("ref2_address").value = x.address4;
+
+        // Populate Pet Details
+        if (x.pet) {
+            if (document.getElementById("modal_pet_name")) document.getElementById("modal_pet_name").value = x.pet.name || 'N/A';
+            if (document.getElementById("modal_pet_gender")) document.getElementById("modal_pet_gender").value = x.pet.gender || 'N/A';
+            if (document.getElementById("modal_pet_vaccinated")) document.getElementById("modal_pet_vaccinated").value = x.pet.vaccinated || 'N/A';
+            if (document.getElementById("modal_pet_friendly")) document.getElementById("modal_pet_friendly").value = x.pet.friendly_to_other_pets || 'N/A';
+            if (document.getElementById("modal_pet_kids")) document.getElementById("modal_pet_kids").value = x.pet.children_friendly || 'N/A';
+            if (document.getElementById("modal_pet_about")) document.getElementById("modal_pet_about").value = x.pet.about || 'No description available.';
+        }
+    }
+</script>
+</body>
+</html>

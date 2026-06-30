@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="">
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            padding-top: 120px;
+            padding-bottom: 50px;
+        }
+    </style>
+</head>
+<body id="page-top" onload="viewSubcategory()">
+    <%-include('../partials/admin_header')%>
+    
+    <div class="page-inner">
+        <div class="container">
+            <div class="admin-page-header">
+                <h2 class="admin-page-title">Sub-Category Management</h2>
+            </div>
+
+            <div class="row">
+                <!-- Add Sub-Category Form -->
+                <div class="col-lg-4">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3 class="admin-card-title">Add New Sub-Category</h3>
+                        </div>
+                        <form id="subcategory" class="admin-form">
+                            <div class="mb-3">
+                                <label for="category">Select Parent Category</label>
+                                <select id="category" name="category" class="form-control form-select" required>
+                                    <option value="">Loading categories...</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="name">Sub-Category Name</label>
+                                <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Golden Retriever, Persian Cat" required>
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="button" onclick="AddSubCategory()" class="admin-btn admin-btn-primary">
+                                    <i class="fas fa-plus-circle me-2"></i> Save Sub-Category
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- View Sub-Categories Table -->
+                <div class="col-lg-8">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3 class="admin-card-title">Registered Sub-Categories</h3>
+                            <span class="badge bg-soft text-primary px-3 py-2" id="subcategoryBadge">0 Total</span>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">ID</th>
+                                        <th>Parent Category</th>
+                                        <th>Sub-Category Name</th>
+                                        <th style="width: 100px;" class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <!-- Dynamic Content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/footer')%>
+    <%-include('../partials/body_includes')%>
+
+<script>
+    async function fetchCategories()
+    {
+        var res=await fetch('/admin/viewCategory');
+        res=await res.json();
+        var html=`<option value="">Select Category</option>`;
+        for(var x of res.records)
+        {
+            html+=`<option value='${x.id}'>${x.name}</option>`
+        }
+        document.getElementById('category').innerHTML=html;
+    }
+
+    async function AddSubCategory() {
+        if ($("#subcategory").valid()) {
+            var subCategoryName = document.getElementById("name").value;
+            var categoryId = document.getElementById('category').value;
+            var res = await fetch('/admin/add_sub_category',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: subCategoryName,
+                        categoryId: categoryId
+                    })
+                });
+            res = await res.json();
+            if (res.error) {
+                Qual.errordb("Error", res.message);
+            } else {
+                Qual.successdb("Success", res.message);
+                document.getElementById('subcategory').reset();
+                viewSubcategory();
+            }
+        }
+    }
+
+    async function viewSubcategory() {
+        fetchCategories();
+        var res = await fetch('/admin/view_sub_category');
+        res = await res.json();
+        var records = res.records;
+        document.getElementById("subcategoryBadge").innerText = `${records.length} Total`;
+        
+        var html = ``;
+        for (var x of records) {
+            html += `<tr>`;
+            html += `<td><span class="fw-bold text-muted">#${x.id}</span></td>`;
+            html += `<td><span class="badge bg-light text-dark fw-normal border">${x.category.name}</span></td>`;
+            html += `<td><span class="fw-semibold">${x.name}</span></td>`;
+            html += ` <td class="text-center">
+                        <button type="button" class="action-btn btn-delete" onclick="DeleteSubCategory(${x.id})" title="Delete Sub-Category">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>`;
+            html += `</tr>`;
+        }
+        document.getElementById("table-body").innerHTML = html;
+    }
+
+    async function DeleteSubCategory(id) {
+        try {
+            var res = await fetch("/admin/delete_sub_category/" + id, {method: 'DELETE'});
+            res = await res.json();
+            if (res.error) {
+                Qual.errordb("Error", res.message);
+            } else {
+                Qual.successdb("Success", res.message);
+                viewSubcategory();
+            }
+        } catch (e) {
+            console.log(e.message);
+        }
+    }
+</script>
+</body>
+</html>

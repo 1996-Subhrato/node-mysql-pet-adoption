@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/auth-common.css">
+    <style>
+        body.auth-page {
+            background: url('/img/user-login-bg.png') no-repeat center center fixed;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <div class="auth-overlay"></div>
+    
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-heart"></i>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Log in to continue your adoption journey</p>
+        </div>
+
+        <form id="loginform" class="admin-form">
+            <div class="mb-1">
+                <label class="small fw-bold text-dark">Email Address</label>
+                <div class="petz-input-group">
+                    <div class="input-icon"><i class="fas fa-envelope"></i></div>
+                    <input type="email" name="email" id="email2" class="form-control" required placeholder="name@example.com">
+                </div>
+            </div>
+
+            <div class="mb-1">
+                <label class="small fw-bold text-dark">Password</label>
+                <div class="petz-input-group">
+                    <div class="input-icon"><i class="fas fa-lock"></i></div>
+                    <input type="password" name="password" id="password" class="form-control" required placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="button" onclick="LoginUser()" class="auth-btn">
+                <i class="fas fa-sign-in-alt me-2"></i> Sign In
+            </button>
+        </form>
+
+        <div class="auth-footer-links">
+            <div class="mb-2">
+                <a href="/user/signup">Not registered? <span class="text-primary">Create an account</span></a>
+            </div>
+            <div class="mt-4 pt-3 border-top">
+                <a href="/"><i class="fas fa-arrow-left me-1"></i> Return to Site</a>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/body_includes')%>
+    <script src="/checkuser.js"></script>
+    <script>
+        $(document).ready(function() {
+            checkuser();
+            $("#loginform").validate({
+                errorPlacement: function(error, element) {
+                    if (element.parent().hasClass("petz-input-group")) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        });
+
+        async function LoginUser() {
+            if($("#loginform").valid()) {
+                const email = document.getElementById("email2").value;
+                const password = document.getElementById("password").value;
+                
+                const res = await fetch('/user/login', {
+                    method:'POST',
+                    headers: { 'Content-Type': "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await res.json();
+                if(data.error) {
+                    Qual.errordb("Login Failed", data.message);
+                } else {
+                    Qual.successdb("Welcome!", "You have successfully logged in.");
+                    setTimeout(() => {
+                        window.location.href = '/user/dashboard';
+                    }, 1500);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

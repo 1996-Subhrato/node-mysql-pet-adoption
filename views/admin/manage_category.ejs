@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="">
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            padding-top: 120px;
+            padding-bottom: 50px;
+        }
+        .category-img-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body id="page-top" onload="viewcategory()">
+    <%-include('../partials/admin_header')%>
+    
+    <div class="page-inner">
+        <div class="container">
+            <div class="admin-page-header">
+                <h2 class="admin-page-title">Category Management</h2>
+            </div>
+
+            <div class="row">
+                <!-- Add Category Form -->
+                <div class="col-lg-4">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3 class="admin-card-title">Add New Category</h3>
+                        </div>
+                        <form id="category" class="admin-form">
+                            <div class="mb-3">
+                                <label for="name">Category Name</label>
+                                <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Dogs, Cats" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="photo text-muted">Category Icon/Photo</label>
+                                <input type="file" id="photo" name="photo" class="form-control" onchange="previewImage(this)" required>
+                                <div id="imagePreview" class="preview-container">
+                                    <span class="text-muted small">No preview</span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="button" onclick="AddCategory()" class="admin-btn admin-btn-primary">
+                                    <i class="fas fa-plus-circle me-2"></i> Save Category
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- View Categories Table -->
+                <div class="col-lg-8">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3 class="admin-card-title">Registered Categories</h3>
+                            <span class="badge bg-soft text-primary px-3 py-2" id="categoryBadge">0 Total</span>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">ID</th>
+                                        <th>Name</th>
+                                        <th style="width: 120px;">Photo</th>
+                                        <th style="width: 100px;" class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <!-- Dynamic Content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/footer')%>
+    <%-include('../partials/body_includes')%>
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.innerHTML = '<span class="text-muted small">No preview</span>';
+        }
+    }
+
+    async function AddCategory()
+    {
+        if($("#category").valid())
+        {
+            var name=document.getElementById("name").value;
+            var photo=document.getElementById('photo').files[0];
+            var formdata=new FormData();
+
+            formdata.append('name',name);
+            formdata.append('photo',photo);
+
+            var res=await fetch('/admin/add_category',
+                {
+                    method:'POST',
+                    body:formdata
+                });
+            res=await res.json();
+            if(res.error)
+            {
+                Qual.errordb("Error",res.message);
+            }
+            else
+            {
+                Qual.successdb("Success",res.message);
+                document.getElementById('category').reset();
+                document.getElementById('imagePreview').innerHTML = '<span class="text-muted small">No preview</span>';
+                viewcategory();
+            }
+        }
+    }
+
+    async function viewcategory()
+    {
+        var res=await fetch('/admin/viewcategory');
+        res=await res.json();
+        var records=res.records;
+        document.getElementById("categoryBadge").innerText = `${records.length} Total`;
+        
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<tr>`;
+            html+=`<td><span class="fw-bold text-muted">#${x.id}</span></td>`;
+            html+=`<td><span class="fw-semibold">${x.name}</span></td>`;
+            html+=`<td><img src='${x.photo}' class="category-img-preview"></td>`;
+            html+=` <td class="text-center">
+                        <button type="button" class="action-btn btn-delete" onclick="DeleteCategory(${x.id})" title="Delete Category">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>`;
+            html+=`</tr>`;
+        }
+        document.getElementById("table-body").innerHTML=html;
+    }
+
+    async function DeleteCategory(id)
+    {
+        try {
+            var res = await fetch("/admin/delete_category/"+id,{method:'DELETE'});
+            res = await res.json();
+            if(res.error)
+            {
+                Qual.errordb("Error",res.message);
+            }
+            else
+            {
+                Qual.successdb("Success",res.message);
+                viewcategory();
+            }
+        }
+        catch (e)
+        {
+            console.log(e.message);
+        }
+    }
+</script>
+</body>
+</html>

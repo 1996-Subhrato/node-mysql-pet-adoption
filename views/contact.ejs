@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="">
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>
+    <%-include('partials/head_includes')%>
+</head>
+<body id="page-top">
+<%-include('partials/header')%>
+<div style="margin-top: 6em;">
+    <section id="contact" class="pages pb-0">
+        <div class="jumbotron"  data-center="background-position: 50% 0px;" data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;" >
+            <!-- Heading -->
+            <div class="jumbo-heading" data-center="background-position: 50% 0px;" data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;">
+                <h1>Contact Us</h1>
+            </div>
+        </div>
+        <!-- container -->
+        <div class="container">
+            <div class="row">
+                <!-- Contact Info -->
+                <div class="col-lg-5">
+                    <h2>Information </h2>
+                    <ul class="list-inline">
+                        <li><i class="fa fa-envelope"></i><a href="mailto:youremailaddress">youremail@site.com</a></li>
+                        <li><i class="fa fa-phone margin-icon"></i>Call Us +1 456 7890</li>
+                        <li><i class="fa fa-map-marker margin-icon"></i>Lorem Ipsum 505</li>
+                    </ul>
+                    <!-- address info -->
+                    <p>Elit uasi quidem minus id omnis a nibh fusce mollis imperdie tlorem ipuset phas ellus ac sodales Lorem ipsum dolor Phas ellus
+                        adipisicing elit uasi quidem minus id omnis a nibh fusce mollis imperdie tlorem ipuset campas fincas
+                    </p>
+                    <img src="img/contactpage1.png" alt="" class="img-rounded center-block img-fluid">
+                </div>
+                <!-- /col-lg-5-->
+                <!-- Contact Form -->
+                <div class="col-lg-6 offset-lg-1 res-margin">
+                    <h3>Write us</h3>
+                    <!-- Form Starts -->
+                    <div id="contact_form">
+                        <div class="form-group">
+                            <label>Name<span class="required">*</span></label>
+                            <input type="text" name="name" class="form-control input-field" required="">
+                            <label>Email Adress <span class="required">*</span></label>
+                            <input type="email" name="email" class="form-control input-field" required="">
+                            <label>Subject</label>
+                            <input type="text" name="subject" class="form-control input-field" required="">
+                            <label>Message<span class="required">*</span></label>
+                            <textarea name="message" id="message" class="textarea-field form-control" rows="3"  required=""></textarea>
+                        </div>
+                        <button type="submit" id="submit_btn" value="Submit" class="btn center-block">Send message</button>
+                    </div>
+                    <!-- Contact results -->
+                    <div id="contact_results"></div>
+                </div>
+                <!--/col-lg-6 -->
+            </div>
+            <!-- /row-->
+        </div>
+        <!-- /container-->
+        <div class="container-fluid margin1">
+            <!-- map-->
+            <div id="map-canvas"></div>
+        </div>
+        <!-- /container-fluid-->
+    </section>
+    <%-include('partials/footer')%>
+</div>
+<%-include('partials/body_includes')%>
+<script src="/checkuser.js"></script>
+<script>
+
+    $(document).ready(() => {
+        checkuser();
+    });
+</script>
+</body>
+</html>

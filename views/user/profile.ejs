@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            background-color: #f8fafc;
+            padding-top: 150px;
+            padding-bottom: 0px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .profile-header-bg {
+            height: 120px;
+            background: linear-gradient(135deg, #EF5030 0%, #f19f1f 100%);
+            border-radius: 12px 12px 0 0;
+            margin-bottom: -60px;
+        }
+        .profile-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 0;
+            border-left: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 3rem;
+        }
+        .profile-sidebar {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border-right: 1px solid #f1f5f9;
+        }
+        .profile-avatar-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: #f8fafc;
+        }
+        .change-photo-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #fff;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .change-photo-btn:hover {
+            background: #f8fafc;
+            color: #000;
+        }
+        .profile-main {
+            padding: 4.5rem 3rem 2.5rem 3rem;
+        }
+        .info-group-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #EF5030;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .info-group-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #f1f5f9;
+        }
+        .form-control[readonly] {
+            background-color: transparent;
+            border-color: transparent;
+            padding-left: 0;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: default;
+        }
+        .form-control[readonly]:focus {
+            box-shadow: none;
+        }
+        .edit-mode .form-control {
+            background-color: #fff;
+            border-color: #e2e8f0;
+            padding-left: 0.75rem;
+        }
+        .btn-toggle-edit {
+            background: rgba(239, 80, 48, 0.1);
+            color: #EF5030;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-toggle-edit:hover {
+            background: #EF5030;
+            color: #fff;
+        }
+        .save-actions {
+            display: none;
+            gap: 1rem;
+        }
+        .edit-mode .save-actions {
+            display: flex;
+        }
+        .edit-mode .btn-edit-trigger {
+            display: none;
+        }
+        /* Hidden file input */
+        #photoInput {
+            display: none;
+        }
+    </style>
+</head>
+<body onload="filldata()">
+<%-include('../partials/user_header')%>
+<div class="page-inner">
+    <div class="container flex-grow-1">
+        <div class="profile-header-bg"></div>
+        <div class="profile-card">
+            <div class="row g-0">
+                <!-- Sidebar -->
+                <div class="col-lg-4 profile-sidebar">
+                    <div class="profile-avatar-wrapper">
+                        <img src="/images/default-user.png" alt="Profile" id="profileImage" class="profile-avatar">
+                        <label for="photoInput" class="change-photo-btn" title="Change Photo">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(this)">
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1" id="sidebarName">User Name</h3>
+                    <p class="text-muted small mb-4" id="sidebarEmail">user@example.com</p>
+                    
+                    <div class="d-grid gap-2 pt-4">
+                        <button type="button" class="btn-toggle-edit btn-edit-trigger" onclick="toggleEditMode(true)">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </button>
+                        <div class="save-actions">
+                            <button type="button" class="btn-toggle-edit w-100" style="background: rgba(100, 116, 139, 0.1); color: #475569;" onclick="toggleEditMode(false)">Cancel</button>
+                            <button type="button" class="btn-toggle-edit w-100" onclick="handleSave()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Section -->
+                <div class="col-lg-8 profile-main">
+                    <form id="profileForm">
+                        <!-- Personal Info -->
+                        <div class="info-group">
+                            <div class="info-group-title">Personal Information</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">First Name</label>
+                                    <input type="text" class="form-control" id="firstName" name="first_name" readonly required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">Last Name</label>
+                                    <input type="text" class="form-control" id="lastName" name="last_name" readonly required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">Email (Read-only)</label>
+                                    <input type="email" class="form-control" id="email" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">Gender</label>
+                                    <select class="form-select" id="gender" name="gender" disabled>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Info -->
+                        <div class="info-group mt-5">
+                            <div class="info-group-title">Contact & Location</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">Mobile Number</label>
+                                    <input type="tel" class="form-control" id="mobile" name="mobile" readonly required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-semibold text-muted mb-1">City</label>
+                                    <input type="text" class="form-control" id="city" name="city" readonly required>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="small fw-semibold text-muted mb-1">Complete Address</label>
+                                    <textarea class="form-control" id="address" name="address" rows="3" readonly required></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="userid">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+
+<%- include('../partials/body_includes')%>
+<script>
+    let userData = {};
+
+    async function filldata() {
+        try {
+            const res = await fetch('/user/showProfile');
+            const data = await res.json();
+            userData = data.records[0];
+            
+            // Populate Sidebar
+            document.getElementById("sidebarName").innerText = `${userData.first_name} ${userData.last_name}`;
+            document.getElementById("sidebarEmail").innerText = userData.email;
+            document.getElementById("profileImage").src = userData.photo || '/images/default-user.png';
+            
+            // Populate Form
+            document.getElementById("firstName").value = userData.first_name;
+            document.getElementById("lastName").value = userData.last_name;
+            document.getElementById("email").value = userData.email;
+            document.getElementById("mobile").value = userData.mobile;
+            document.getElementById("city").value = userData.city;
+            document.getElementById("address").value = userData.address;
+            document.getElementById("gender").value = userData.gender;
+            document.getElementById("userid").value = userData.id;
+
+            toggleEditMode(false); // Ensure view mode initially
+        } catch (error) {
+            console.error("Error loading profile:", error);
+        }
+    }
+
+    function toggleEditMode(enable) {
+        const card = document.querySelector('.profile-card');
+        const inputs = document.querySelectorAll('#profileForm .form-control');
+        const genderSelect = document.getElementById('gender');
+        
+        if (enable) {
+            card.classList.add('edit-mode');
+            inputs.forEach(input => {
+                if(input.id !== 'email') input.readOnly = false;
+            });
+            genderSelect.disabled = false;
+        } else {
+            card.classList.remove('edit-mode');
+            inputs.forEach(input => input.readOnly = true);
+            genderSelect.disabled = true;
+            // Optionally revert changed fields if cancelled
+            if(userData.id) {
+                document.getElementById("firstName").value = userData.first_name;
+                document.getElementById("lastName").value = userData.last_name;
+                document.getElementById("mobile").value = userData.mobile;
+                document.getElementById("city").value = userData.city;
+                document.getElementById("address").value = userData.address;
+                document.getElementById("gender").value = userData.gender;
+                document.getElementById("profileImage").src = userData.photo || '/images/default-user.png';
+            }
+        }
+    }
+
+    function previewPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('profileImage').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+            toggleEditMode(true); // Auto-switch to edit mode on photo change
+        }
+    }
+
+    async function handleSave() {
+        const id = document.getElementById("userid").value;
+        const photo = document.getElementById("photoInput").files[0];
+        
+        if (photo) {
+            await updateWithPhoto(id, photo);
+        } else {
+            await updateTextOnly(id);
+        }
+    }
+
+    async function updateWithPhoto(id, photo) {
+        const formData = new FormData();
+        formData.append('first_name', document.getElementById("firstName").value);
+        formData.append('last_name', document.getElementById("lastName").value);
+        formData.append('mobile', document.getElementById("mobile").value);
+        formData.append('gender', document.getElementById("gender").value);
+        formData.append('address', document.getElementById("address").value);
+        formData.append('city', document.getElementById("city").value);
+        formData.append('photo', photo);
+
+        try {
+            const res = await fetch("/user/updateProfile/" + id, {
+                method: "PUT",
+                body: formData
+            });
+            const result = await res.json();
+            handleResult(result);
+        } catch (error) {
+            Qual.errordb("Error", "Failed to update profile with photo.");
+        }
+    }
+
+    async function updateTextOnly(id) {
+        const payload = {
+            first_name: document.getElementById("firstName").value,
+            last_name: document.getElementById("lastName").value,
+            mobile: document.getElementById("mobile").value,
+            address: document.getElementById("address").value,
+            city: document.getElementById("city").value,
+            gender: document.getElementById("gender").value
+        };
+
+        try {
+            const res = await fetch("/user/update_profile/" + id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            handleResult(result);
+        } catch (error) {
+            Qual.errordb("Error", "Failed to update profile.");
+        }
+    }
+
+    function handleResult(res) {
+        if (res.error) {
+            Qual.errordb("Error", res.message);
+        } else {
+            Qual.successdb("Success", "Profile updated successfully!");
+            filldata(); // Reload data
+        }
+    }
+</script>
+</body>
+</html>
+

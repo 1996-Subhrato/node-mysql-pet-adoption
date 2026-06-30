@@ -1,0 +1,168 @@
+/* Auth Common Styles - Glassmorphism & Modern Inputs */
+
+:root {
+  --petz-primary: #EF5030;
+  --petz-secondary: #0870a8;
+  --petz-dark: #1e293b;
+  --petz-muted: #64748b;
+  --petz-border: #e2e8f0;
+}
+
+body.auth-page {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column; /* Stack vertically for margin: auto center */
+  padding: 2rem 0; /* Space for mobile scrolling */
+  font-family: 'Lato', sans-serif;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1;
+}
+
+.auth-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 24px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+  margin: auto; /* Robust centering for all viewport sizes */
+}
+
+.auth-card-wide {
+    max-width: 1100px;
+}
+
+.auth-card-scrollable {
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-logo i {
+  color: var(--petz-primary);
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.auth-title {
+  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--petz-dark);
+  margin-bottom: 0.25rem;
+}
+
+.auth-subtitle {
+  color: var(--petz-muted);
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+/* Input Group styling */
+.petz-input-group {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--petz-border);
+  border-radius: 12px;
+  transition: all 0.2s;
+  overflow: hidden;
+  margin-bottom: 0rem; /* Handled by mb-4 on parent */
+}
+
+.petz-input-group:focus-within {
+  border-color: var(--petz-primary);
+  box-shadow: 0 0 0 4px rgba(239, 80, 48, 0.1);
+}
+
+.input-icon {
+  padding: 0.75rem 1rem;
+  color: var(--petz-secondary);
+  background: #f8fafc;
+  border-right: 1px solid var(--petz-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+}
+
+.auth-card .form-control, .auth-card .form-select {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.75rem 1rem !important;
+  background: transparent !important;
+  flex-grow: 1;
+}
+
+.auth-btn {
+  background: var(--petz-primary);
+  color: white;
+  border: none;
+  padding: 0.9rem;
+  border-radius: 12px;
+  font-weight: 700;
+  width: 100%;
+  margin-top: 1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(239, 80, 48, 0.2);
+}
+
+.auth-btn:hover {
+  background: #d43d1f;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(239, 80, 48, 0.3);
+}
+
+.auth-footer-links {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.auth-footer-links a {
+  color: var(--petz-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Validation Error Styling */
+label.error {
+    color: #ef4444 !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    margin-top: 4px !important;
+    margin-bottom: 12px !important;
+    display: block !important;
+}
+
+/* Custom scrollbar for long signup forms */
+.auth-card-scrollable::-webkit-scrollbar {
+    width: 6px;
+}
+.auth-card-scrollable::-webkit-scrollbar-track {
+    background: transparent;
+}
+.auth-card-scrollable::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}

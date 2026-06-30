@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%-include('../partials/head_includes')%>
+        <link rel="stylesheet" href="/css/pet-listing.css">
+</head>
+
+<body id="page-top">
+    <%-include('../partials/user_header')%>
+
+        <section class="adoption-page">
+            <div class="container">
+
+                <div class="form-header-box">
+                    <span class="welcome-badge">Adoption Form</span>
+                    <h1 class="welcome-title">Help a Pet Find Home</h1>
+                    <p class="welcome-text mx-auto">Please fill out this application with care. We want to ensure each
+                        of our pets goes to a loving and suitable environment.</p>
+                </div>
+
+                <div class="form-main-card">
+                    <form id="adoptionForm">
+                        <!-- Section 1: Personal Information -->
+                        <div class="form-section mb-5">
+                            <div class="form-section-header">
+                                <div class="form-section-icon"><i class="fas fa-user"></i></div>
+                                <h2 class="form-section-title">Your Information</h2>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label-custom">First Name</label>
+                                    <input type="text" class="form-control-custom" id="firstName" name="firstName"
+                                        placeholder="John" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label-custom">Last Name</label>
+                                    <input type="text" class="form-control-custom" id="lastName" name="lastName"
+                                        placeholder="Doe" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="age" class="form-label-custom">Your Age</label>
+                                    <input type="number" class="form-control-custom" id="age" name="age" placeholder="25"
+                                        required>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="email" class="form-label-custom">Email Address</label>
+                                    <input type="email" class="form-control-custom" id="email" name="email"
+                                        placeholder="john@example.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mobile1" class="form-label-custom">Primary Mobile No</label>
+                                    <input type="tel" class="form-control-custom" id="mobile1" name="mobile1"
+                                        placeholder="+1 234 567 890" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mobile2" class="form-label-custom">Secondary Mobile No (Optional)</label>
+                                    <input type="tel" class="form-control-custom" id="mobile2" name="mobile2"
+                                        placeholder="+1 987 654 321">
+                                </div>
+                                <div class="col-12">
+                                    <label for="address1" class="form-label-custom">Current Address 1</label>
+                                    <input type="text" class="form-control-custom" id="address1" name="address1"
+                                        placeholder="Street Address, P.O. box" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="address2" class="form-label-custom">Address 2 (Optional)</label>
+                                    <input type="text" class="form-control-custom" id="address2" name="address2"
+                                        placeholder="Apartment, suite, unit, building, floor, etc.">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="city" class="form-label-custom">City</label>
+                                    <input type="text" class="form-control-custom" id="city" name="city" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="state" class="form-label-custom">State</label>
+                                    <input type="text" class="form-control-custom" id="state" name="state" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="postalCode" class="form-label-custom">Postal Code</label>
+                                    <input type="text" class="form-control-custom" id="postalCode" name="postalCode"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Lifestyle & Home -->
+                        <div class="form-section mb-5">
+                            <div class="form-section-header">
+                                <div class="form-section-icon"><i class="fas fa-home"></i></div>
+                                <h2 class="form-section-title">Lifestyle & Environment</h2>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">What type of home do you live in?</label>
+                                    <select class="form-control-custom form-select-custom" id="livingIn" name="livingIn">
+                                        <option value="House">House</option>
+                                        <option value="TownHouse">TownHouse</option>
+                                        <option value="Apartment">Apartment</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">Do you have a fenced yard?</label>
+                                    <select class="form-control-custom form-select-custom" id="fencedYard"
+                                        name="fencedYard">
+                                        <option value="yes">Yes, fully fenced</option>
+                                        <option value="no">No fenced area</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">Is anyone in the family allergic to pets?</label>
+                                    <select class="form-control-custom form-select-custom"
+                                        id="household_have_allergies_to_animals"
+                                        name="household_have_allergies_to_animals">
+                                        <option value="no">No allergies</option>
+                                        <option value="yes">Yes, some members have allergies</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">Are all family members agreeable to adoption?</label>
+                                    <select class="form-control-custom form-select-custom" id="family_agreeable_to_adopt"
+                                        name="family_agreeable_to_adopt">
+                                        <option value="yes">Yes, everyone is excited!</option>
+                                        <option value="no">Some members have concerns</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">Describe your home's activity level</label>
+                                    <select class="form-control-custom form-select-custom" id="home_activity_level"
+                                        name="home_activity_level">
+                                        <option value="Moderate">Moderate</option>
+                                        <option value="Busy">Busy (Lots of visitors/noise)</option>
+                                        <option value="Quiet with occasional guests">Quiet & Relaxed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label-custom">How many hours would pet be alone per day?</label>
+                                    <select class="form-control-custom form-select-custom" id="hours_spend_by_pet_alone"
+                                        name="hours_spend_by_pet_alone">
+                                        <option value="1">Up to 1 hour</option>
+                                        <option value="2">2 - 3 hours</option>
+                                        <option value="4">4 - 6 hours</option>
+                                        <option value="6">6 - 8 hours</option>
+                                        <option value="8">Full work day (8+ hours)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: References -->
+                        <div class="form-section mb-4">
+                            <div class="form-section-header">
+                                <div class="form-section-icon"><i class="fas fa-users"></i></div>
+                                <h2 class="form-section-title">Personal References</h2>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="reference-card">
+                                        <div class="reference-title"><i class="fas fa-id-badge"></i> Reference 1</div>
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Full Name</label>
+                                                <input type="text" class="form-control-custom" id="fullname1"
+                                                    name="fullname1" required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Email</label>
+                                                <input type="email" class="form-control-custom" id="email1" name="email1"
+                                                    required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Mobile No</label>
+                                                <input type="tel" class="form-control-custom" id="phone3" name="phone3"
+                                                    required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">City/Address</label>
+                                                <input type="text" class="form-control-custom" id="address3"
+                                                    name="address3" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="reference-card">
+                                        <div class="reference-title"><i class="fas fa-id-badge"></i> Reference 2</div>
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Full Name</label>
+                                                <input type="text" class="form-control-custom" id="fullname2"
+                                                    name="fullname2" required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Email</label>
+                                                <input type="email" class="form-control-custom" id="email2" name="email2"
+                                                    required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">Mobile No</label>
+                                                <input type="tel" class="form-control-custom" id="phone4" name="phone4"
+                                                    required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label-custom">City/Address</label>
+                                                <input type="text" class="form-control-custom" id="address4"
+                                                    name="address4" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center pt-4">
+                            <button type="button" class="btn-submit-form" onclick="addData(<%=petId%>)">
+                                Submit Application <i class="fas fa-paper-plane"></i>
+                            </button>
+                            <p class="text-muted small mt-3">By submitting, you agree to our adoption terms and
+                                conditions.</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <%-include('../partials/footer')%>
+            <%-include('../partials/body_includes')%>
+                <script>
+                    async function addData(petId) {
+                        if ($('#adoptionForm').valid()) {
+                            var first_name = document.getElementById("firstName").value;
+                            var last_name = document.getElementById("lastName").value;
+                            var age = document.getElementById("age").value;
+                            var email = document.getElementById("email").value;
+                            var phone1 = document.getElementById("mobile1").value;
+                            var phone2 = document.getElementById("mobile2").value;
+                            var city = document.getElementById("city").value;
+                            var state = document.getElementById("state").value;
+                            var postal = document.getElementById("postalCode").value;
+                            var address1 = document.getElementById("address1").value;
+                            var address2 = document.getElementById("address2").value;
+                            //other details
+                            var livingIn = document.getElementById("livingIn").value;
+                            var fencedYard = document.getElementById("fencedYard").value;
+                            var household_have_allergies_to_animals = document.getElementById("household_have_allergies_to_animals").value;
+                            var family_agreeable_to_adopt = document.getElementById("family_agreeable_to_adopt").value;
+                            var home_activity_level = document.getElementById("home_activity_level").value;
+                            var hours_spend_by_pet_alone = document.getElementById("hours_spend_by_pet_alone").value;
+                            var fullname1 = document.getElementById("fullname1").value;
+                            var email1 = document.getElementById("email1").value;
+                            var phone3 = document.getElementById("phone3").value;
+                            var address3 = document.getElementById("address3").value;
+                            var fullname2 = document.getElementById("fullname2").value;
+                            console.log(fullname2);
+                            var email2 = document.getElementById("email2").value;
+                            var phone4 = document.getElementById("phone4").value;
+                            var address4 = document.getElementById("address4").value;
+                            if (email1 == email2 || phone3 == phone4) {
+                                Qual.errordb("Error", "Reference Email and Phone No Cannot be Same");
+                            }
+                            else {
+                                var res = await fetch('/user/adopt_pet',
+                                    {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': "application/json"
+                                        },
+                                        body: JSON.stringify({
+                                            first_name: first_name,
+                                            last_name: last_name,
+                                            age: age,
+                                            email: email,
+                                            phone1: phone1,
+                                            phone2: phone2,
+                                            city: city,
+                                            state: state,
+                                            postal: postal,
+                                            address1: address1,
+                                            address2: address2,
+                                            livingIn: livingIn,
+                                            fencedYard: fencedYard,
+                                            household_have_allergies_to_animals: household_have_allergies_to_animals,
+                                            family_agreeable_to_adopt: family_agreeable_to_adopt,
+                                            home_activity_level: home_activity_level,
+                                            hours_spends_by_pet_alone: hours_spend_by_pet_alone,
+                                            fullname1: fullname1,
+                                            email1: email1,
+                                            phone3: phone3,
+                                            address3: address3,
+                                            fullname2: fullname2,
+                                            email2: email2,
+                                            phone4: phone4,
+                                            address4: address4,
+                                            petId: petId,
+                                        })
+                                    });
+                                res = await res.json();
+                                if (res.error) {
+                                    Qual.errordb("Error", res.message);
+                                }
+                                else {
+                                    updateReq(petId);
+
+                                }
+                            }
+
+                        }
+
+                    }
+                    function thankyou() {
+                        window.location.href = '/user/thankyou';
+                    }
+                    async function updateReq(petId) {
+                        var res = await fetch('/user/update_pet/' + petId, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                is_available: 'Adopted'
+                            })
+                        });
+                        res = await res.json();
+                        if (res.error) {
+                            Qual.errordb("Error", res.message);
+                        }
+                        else {
+                            document.getElementById("adoptionForm").reset();
+                            thankyou();
+                        }
+                    }
+                </script>
+                <script src="/checkuser.js"></script>
+                <script>
+                    $(document).ready(() => {
+                        checkuser();
+                    });
+                </script>
+</body>
+
+</html>

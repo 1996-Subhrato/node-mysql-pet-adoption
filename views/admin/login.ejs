@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        body {
+            background: url('/img/admin-login-bg.png') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Lato', sans-serif;
+        }
+        
+        /* Glassmorphism Effect */
+        .login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4); /* Dark blue tint */
+            backdrop-filter: blur(4px);
+            z-index: 1;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo i {
+            color: var(--admin-primary);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-title {
+            font-weight: 800;
+            font-size: 1.75rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Reusing custom input group from Change Password */
+        .admin-input-group {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            transition: all 0.2s;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-input-group:focus-within {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 4px rgba(239, 80, 48, 0.1);
+        }
+
+        .input-icon {
+            padding: 0.8rem 1.2rem;
+            color: var(--admin-secondary);
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+        }
+
+        .form-control {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0.8rem 1.2rem !important;
+            background: transparent !important;
+            flex-grow: 1;
+        }
+
+        .login-btn {
+            background: var(--admin-primary);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(239, 80, 48, 0.2);
+        }
+
+        .login-btn:hover {
+            background: #d43d1f;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(239, 80, 48, 0.3);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: var(--admin-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Validation Error Styling */
+        label.error {
+            color: #ef4444 !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            margin-top: 4px !important;
+            margin-bottom: 12px !important;
+            display: block !important;
+        }
+    </style>
+</head>
+<body id="page-top">
+    <div class="login-overlay"></div>
+    
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="fas fa-paw"></i>
+            <h1 class="login-title">Admin Access</h1>
+            <p class="login-subtitle">Management Control Center</p>
+        </div>
+
+        <form id="loginform" class="admin-form">
+            <div class="mb-1">
+                <label class="small fw-bold text-dark">Email Address</label>
+                <div class="admin-input-group">
+                    <div class="input-icon"><i class="fas fa-envelope"></i></div>
+                    <input type="email" name="email" id="email" class="form-control" required placeholder="admin@petz.com">
+                </div>
+            </div>
+
+            <div class="mb-1">
+                <label class="small fw-bold text-dark">Password</label>
+                <div class="admin-input-group">
+                    <div class="input-icon"><i class="fas fa-lock"></i></div>
+                    <input type="password" name="password" id="password" class="form-control" required placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="button" onclick="LoginAdmin()" class="login-btn">
+                <i class="fas fa-sign-in-alt me-2"></i> Sign In
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="/"><i class="fas fa-arrow-left me-1"></i> Return to Site</a>
+        </div>
+    </div>
+
+    <%-include('../partials/body_includes')%>
+    <script>
+        $(document).ready(function() {
+            $("#loginform").validate({
+                errorPlacement: function(error, element) {
+                    if (element.parent().hasClass("admin-input-group")) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        });
+
+        async function LoginAdmin() {
+            if($("#loginform").valid()) {
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                
+                const res = await fetch('/admin/login', {
+                    method:'POST',
+                    headers: { 'Content-Type': "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await res.json();
+                if(data.error) {
+                    Qual.errordb("Access Denied", data.message);
+                } else {
+                    Qual.successdb("Welcome Back", "Authentication successful! Redirecting...");
+                    setTimeout(() => {
+                        window.location.href = '/admin/dashboard';
+                    }, 1500);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

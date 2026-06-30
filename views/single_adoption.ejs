@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head_includes') %>
+    <link rel="stylesheet" href="/css/pet-listing.css">
+    <style>
+        .pages {
+            padding: 180px 0 80px;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body id="page-top" onload="fetchdata(<%=id%>)">
+    <%- include('partials/header') %>
+
+    <section id="adoption-detail" class="pages">
+        <div class="jumbotron" data-center="background-position: 50% 0px;" data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;" data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;">
+            <!-- Heading -->
+            <div class="jumbo-heading" data-center="background-position: 50% 0px;" data-top-bottom="background-position: 50% -80px;" data-bottom-top="background-position: 50% 80px;">
+                <h1>Adopt a Pet</h1>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row g-5">
+                <!-- Left: Gallery & Visual Accent -->
+                <div class="col-lg-5">
+                    <div class="position-relative">
+                        <div class="pet-gallery-card">
+                            <img id="petImage" class="pet-gallery-img" src="" alt="Pet Image">
+                        </div>
+                        <!-- Decorative accents -->
+                        <div style="position: absolute; top: -15px; right: -15px; width: 60px; height: 60px; background: rgba(239, 80, 48, 0.1); border-radius: 12px; z-index: -1;">
+                        </div>
+                        <div style="position: absolute; bottom: -20px; left: 20px; width: 80px; height: 80px; border: 4px solid rgba(239, 80, 48, 0.05); border-radius: 50%; z-index: -1;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Details & Action -->
+                <div class="col-lg-7">
+                    <div class="pet-info-header">
+                        <span class="welcome-badge">Pet Details</span>
+                        <h1 class="pet-detail-name" id="petName"></h1>
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <div class="status-indicator"></div>
+                            <span class="text-success fw-bold small">Ready for a new home</span>
+                        </div>
+                    </div>
+
+                    <div class="pet-detail-meta">
+                        <div class="pet-meta-grid">
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-venus-mars me-2"></i>Gender:</span>
+                                <span class="pet-meta-value" id="petGender"></span>
+                            </div>
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-birthday-cake me-2"></i>Age:</span>
+                                <span class="pet-meta-value" id="petAge"></span>
+                            </div>
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-palette me-2"></i>Color:</span>
+                                <span class="pet-meta-value" id="petColor"></span>
+                            </div>
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-weight me-2"></i>Weight:</span>
+                                <span class="pet-meta-value" id="petWeight"></span>
+                            </div>
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-syringe me-2"></i>Vaccinated:</span>
+                                <span class="pet-meta-value" id="petVaccinated"></span>
+                            </div>
+                            <div class="pet-meta-item">
+                                <span class="pet-meta-label"><i class="fas fa-child me-2"></i>Child Friendly:</span>
+                                <span class="pet-meta-value" id="petKids"></span>
+                            </div>
+                        </div>
+
+                        <div class="pet-about-section">
+                            <h3 class="pet-about-title">About Me</h3>
+                            <p class="pet-about-text" id="petAbout"></p>
+                        </div>
+
+                        <div class="mt-5" id="adoptButtonContainer">
+                            <!-- Adopt Button will be injected here -->
+                        </div>
+                        <p class="text-center mt-3 small text-muted">
+                            <i class="fas fa-info-circle me-1"></i> Adopting is a lifelong commitment. Make sure
+                            you're ready!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+    <%- include('partials/body_includes') %>
+
+    <script>
+        async function fetchdata(id) {
+            try {
+                var res = await fetch('/fetchsinglepet/' + id);
+                var data = await res.json();
+                var record = data.records[0];
+
+                if (!record) return;
+
+                document.getElementById("petName").innerText = record.name;
+                document.getElementById("petImage").src = record.photo;
+
+                // Injecting text values (icons are now in the labels)
+                document.getElementById("petGender").innerText = record.gender || 'Unknown';
+                document.getElementById("petAge").innerText = record.age || 'Unknown';
+                document.getElementById("petColor").innerText = record.color || 'Mixed';
+                document.getElementById("petWeight").innerText = record.weight || 'Unknown';
+                document.getElementById("petVaccinated").innerText = record.vaccinated || 'Yes';
+                document.getElementById("petKids").innerText = record.children_friendly || 'Yes';
+
+                document.getElementById("petAbout").innerHTML = record.about || "This lovely pet is looking for a forever home. They are friendly, playful, and ready to meet their new family!";
+
+                document.getElementById("adoptButtonContainer").innerHTML = `
+                <a href="/user/adoption_form/${record.id}" class="btn-adopt-main">
+                    <i class="fas fa-heart me-2"></i> Take ${record.name} Home
+                </a>`;
+            } catch (error) {
+                console.error("Error fetching pet data:", error);
+            }
+        }
+    </script>
+    <script src="/checkuser.js"></script>
+    <script>
+        $(document).ready(() => {
+            if (typeof checkuser === 'function') checkuser();
+        });
+    </script>
+</body>
+
+</html>

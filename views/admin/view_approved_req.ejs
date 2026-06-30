@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .page-inner {
+            padding-top: 120px;
+            padding-bottom: 50px;
+        }
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body id="page-top" onload="fetchAdoptionReq()">
+    <%-include('../partials/admin_header')%>
+    
+    <div class="page-inner">
+        <div class="container-fluid px-4">
+            <div class="admin-page-header">
+                <h2 class="admin-page-title">Approved Adoption Requests</h2>
+            </div>
+
+            <div class="admin-card border-top border-4 border-success">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Completed Adoptions</h3>
+                    <span class="badge bg-approved px-3 py-2" id="reqBadge">0 Total</span>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant Name</th>
+                                <th>Contact Info</th>
+                                <th>Location</th>
+                                <th style="min-width: 200px;">Environment</th>
+                                <th style="min-width: 250px;">References</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/footer')%>
+    <%-include('../partials/body_includes')%>
+<script>
+    async function fetchAdoptionReq()
+    {
+        var res=await fetch('/admin/fetchApprovedReq');
+        res=await res.json();
+        var records=res.records;
+        document.getElementById("reqBadge").innerText = `${records.length} Approved`;
+        
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<tr>`;
+            html+=`<td>
+                    <div class="fw-bold text-dark">${x.first_name} ${x.last_name}</div>
+                    <div class="small text-muted">Age: ${x.age}</div>
+                  </td>`;
+            html+=`<td>
+                    <div class="small text-dark"><i class="fas fa-envelope me-1 text-muted"></i>${x.email}</div>
+                    <div class="small text-dark"><i class="fas fa-phone me-1 text-muted"></i>${x.phone1}</div>
+                  </td>`;
+            html+=`<td>
+                    <div class="small text-dark">${x.city}, ${x.state}</div>
+                    <div class="small text-muted">${x.postal}</div>
+                  </td>`;
+            html+=`<td>
+                    <div class="small mb-1"><span class="badge bg-light text-dark border">Living: ${x.livingIn}</span></div>
+                    <div class="small mb-1"><span class="badge bg-light text-dark border">Yard: ${x.fencedYard}</span></div>
+                    <div class="small"><span class="badge bg-light text-dark border">Activity: ${x.home_activity_level}</span></div>
+                  </td>`;
+            html+=`<td>
+                    <div class="small border-start ps-2 mb-1">
+                        <div class="fw-bold small">${x.fullname1}</div>
+                        <div class="text-muted" style="font-size: 0.7rem">${x.email1}</div>
+                    </div>
+                    <div class="small border-start ps-2">
+                        <div class="fw-bold small">${x.fullname2}</div>
+                        <div class="text-muted" style="font-size: 0.7rem">${x.email2}</div>
+                    </div>
+                  </td>`;
+            html+=`<td><span class="status-pill bg-approved">${x.adoption_status}</span></td>`;
+            html+=`</tr>`;
+        }
+        document.getElementById("table-body").innerHTML=html;
+    }
+</script>
+</body>
+</html>
